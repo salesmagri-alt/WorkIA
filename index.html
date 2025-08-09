@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Workia – Empleo inclusivo</title>
+<meta name="description" content="Portal de empleo inclusivo con IA para personas con discapacidad y empresas." />
+<style>
+:root{
+  --bg:#ffffff; --txt:#222222; --link:#0ea5e9; --muted:#555555; --radius:16px;
+}
+/* Tema alto contraste (se activa desde el panel) */
+:root[data-theme="hc"]{
+  --bg:#000000; --txt:#ffffff; --link:#00ffff; --muted:#bbbbbb;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;line-height:1.6;margin:0}
+a{color:var(--link);text-decoration:underline;text-underline-offset:.15em}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+
+.skip-link{position:absolute;left:-9999px}
+.skip-link:focus{left:16px;top:16px;z-index:1000;background:#fff;color:#000;padding:.6rem 1rem;border-radius:.5rem}
+
+.access-toolbar{position:fixed;top:10px;right:10px;display:flex;gap:6px;z-index:2000}
+.access-toolbar button{
+  padding:8px 12px;border-radius:8px;border:1px solid var(--muted);
+  background:var(--bg);color:var(--txt);min-width:44px;min-height:44px;cursor:pointer
+}
+
+.readable-spacing{line-height:1.9;letter-spacing:.02em;word-spacing:.06em}
+.reduce-motion *{transition:none!important;animation:none!important}
+
+header, section, footer{padding:20px;max-width:900px;margin:auto}
+header{padding-top:70px} /* para no tapar la barra fija */
+img{max-width:100%;border-radius:var(--radius);display:block}
+ul{padding-left:1.2rem}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+<!-- Panel de accesibilidad -->
+<div class="access-toolbar" role="toolbar" aria-label="Ajustes de lectura">
+  <button id="fontUp" aria-pressed="false" title="Aumentar tamaño de letra">A+</button>
+  <button id="fontDown" aria-pressed="false" title="Disminuir tamaño de letra">A−</button>
+  <button id="spacing" aria-pressed="false" title="Más espaciado de lectura">Espaciado</button>
+  <button id="contrast" aria-pressed="false" title="Alto contraste">Contraste</button>
+  <button id="reduceMotion" aria-pressed="false" title="Reducir animaciones">Sin anim</button>
+</div>
+
+<header>
+  <h1>Workia</h1>
+  <p>Empleo inclusivo, sin barreras.</p>
+  <img src="https://source.unsplash.com/900x300/?team,diversity" alt="Personas trabajando juntas en un entorno inclusivo">
+</header>
+
+<main id="contenido" tabindex="-1">
+  <section>
+    <h2>Conectamos talento con empresas</h2>
+    <p>Utilizamos inteligencia artificial y Big Data para emparejar candidatos con ofertas que se adapten a sus capacidades y necesidades.</p>
+    <img src="https://source.unsplash.com/800x400/?office,technology" alt="Oficina moderna con tecnología accesible">
+  </section>
+
+  <section>
+    <h2>Para candidatos</h2>
+    <ul>
+      <li>Registro sencillo y accesible</li>
+      <li>Ofertas adaptadas a tus capacidades</li>
+      <li>Soporte y orientación profesional</li>
+    </ul>
+    <img src="https://source.unsplash.com/800x400/?career,success" alt="Persona recibiendo orientación laboral">
+  </section>
+
+  <section>
+    <h2>Para empresas</h2>
+    <ul>
+      <li>Cumple la cuota y ahorra costes</li>
+      <li>Sello Empresa Inclusiva</li>
+      <li>Asesoría en adaptaciones y accesibilidad</li>
+    </ul>
+    <img src="https://source.unsplash.com/800x400/?business,handshake" alt="Acuerdo entre empresa y candidato">
+  </section>
+</main>
+
+<footer>
+  <p>&copy; <span id="year"></span> Workia</p>
+</footer>
+
+<script>
+/* Utilidades de almacenamiento */
+const html = document.documentElement;
+const get = k => localStorage.getItem(k);
+const set = (k,v) => localStorage.setItem(k,v);
+
+/* Referencias seguras (sin depender de variables globales por id) */
+const btnFontUp = document.getElementById('fontUp');
+const btnFontDown = document.getElementById('fontDown');
+const btnSpacing = document.getElementById('spacing');
+const btnContrast = document.getElementById('contrast');
+const btnReduce = document.getElementById('reduceMotion');
+const yearEl = document.getElementById('year');
+
+/* Tamaño de fuente escalable */
+const base = parseFloat(getComputedStyle(html).fontSize) || 16;
+let scale = Number(get('fontScale') || 1);
+const applyScale = () => { html.style.fontSize = (base * scale) + 'px'; set('fontScale', scale); };
+
+btnFontUp?.addEventListener('click', () => { scale = Math.min(1.6, +(scale + 0.1).toFixed(2)); applyScale(); });
+btnFontDown?.addEventListener('click', () => { scale = Math.max(0.8, +(scale - 0.1).toFixed(2)); applyScale(); });
+
+/* Espaciado de lectura */
+const setSpacing = v => { document.body.classList.toggle('readable-spacing', v === '1'); set('spacing', v); btnSpacing?.setAttribute('aria-pressed', v === '1'); };
+btnSpacing?.addEventListener('click', () => setSpacing(get('spacing') === '1' ? '0' : '1'));
+
+/* Alto contraste */
+const setContrast = v => {
+  if (v === '1') html.setAttribute('data-theme','hc'); else html.removeAttribute('data-theme');
+  set('hc', v); btnContrast?.setAttribute('aria-pressed', v === '1');
+};
+btnContrast?.addEventListener('click', () => setContrast(get('hc') === '1' ? '0' : '1'));
+
+/* Reducir animaciones */
+const setRM = v => { document.body.classList.toggle('reduce-motion', v === '1'); set('rm', v); btnReduce?.setAttribute('aria-pressed', v === '1'); };
+btnReduce?.addEventListener('click', () => setRM(get('rm') === '1' ? '0' : '1'));
+
+/* Restaurar preferencias previas */
+applyScale();
+setSpacing(get('spacing') || '0');
+setContrast(get('hc') || '0');
+setRM(get('rm') || '0');
+
+/* Año dinámico */
+yearEl.textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
